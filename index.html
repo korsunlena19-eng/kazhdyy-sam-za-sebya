@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1009">
+  <meta name="description" content="Каждый сам за себя — 3D-бои в Колизее. Роблокс-человечки, шесть классов с разным оружием, бой против бота и ракушки для открытия новых бойцов. Играть можно в браузере на компьютере и телефоне.">
+  <meta property="og:title" content="Каждый сам за себя — 3D-бои в Колизее">
+  <meta property="og:description" content="Выбери класс, победи бота и собирай ракушки, чтобы открыть новых бойцов!">
+  <meta property="og:type" content="website">
+  <title>Каждый сам за себя — 3D-бои в Колизее</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Арена Колизея"></canvas>
+  <div id="hurt-flash"></div>
+  <div id="pickup-toast"></div>
+
+  <!-- Загрузка -->
+  <div id="loading" class="overlay solid">
+    <div class="loading-box">
+      <div class="logo-mark">⚔️</div>
+      <h1 class="load-title">КАЖДЫЙ<br><span>САМ ЗА СЕБЯ</span></h1>
+      <div class="spinner"></div>
+      <p>Готовим арену Колизея…</p>
+    </div>
+  </div>
+
+  <!-- Ошибка запуска -->
+  <div id="fatal" class="overlay solid hidden">
+    <div class="card">
+      <h2>Не удалось запустить игру</h2>
+      <p>Похоже, браузер не смог включить 3D-графику (WebGL2). Попробуй открыть игру в Chrome, Edge или Яндекс Браузере и обновить страницу.</p>
+      <p><small id="fatal-text"></small></p>
+    </div>
+  </div>
+
+  <!-- МЕНЮ -->
+  <div id="menu" class="screen hidden">
+    <header class="menu-head">
+      <div class="brand">
+        <div class="kick">3D-бои в Колизее</div>
+        <h1>Каждый <span>сам</span> за себя</h1>
+      </div>
+      <div class="menu-top-right">
+        <div class="wallet" title="Ракушки — валюта для открытия бойцов"><span class="shell">🐚</span><b id="wallet-count">0</b><small>ракушек</small></div>
+        <button id="btn-sound-menu" class="icon-btn" type="button">🔊 Звук включён</button>
+      </div>
+    </header>
+
+    <div class="menu-cols">
+      <section class="panel class-panel" aria-label="Классы бойцов">
+        <h2 class="panel-title">Выбери бойца</h2>
+        <div id="class-cards" class="class-cards"></div>
+        <p class="panel-note">Три бойца — бесплатно. Остальных открывай за <b>🐚 ракушки</b>: они появляются на арене во время боя. Собранные ракушки остаются у тебя после раунда.</p>
+      </section>
+
+      <div class="menu-center-spacer" aria-hidden="true"></div>
+
+      <section class="panel info-panel" aria-label="Выбранный боец">
+        <div class="sel-head">
+          <span id="sel-icon" class="sel-icon">⚔️</span>
+          <div>
+            <h2 id="sel-name">Мечник</h2>
+            <div id="sel-role" class="sel-role">Гладиатор</div>
+          </div>
+        </div>
+        <p id="sel-desc" class="sel-desc"></p>
+        <div class="weapon-line">Оружие: <b id="sel-weapon">Клинок и круглый щит</b></div>
+        <div class="stats">
+          <div class="stat"><span>Здоровье</span><div class="bar"><i id="bar-hp"></i></div><b id="sel-health">100 HP</b></div>
+          <div class="stat"><span>Урон</span><div class="bar dmg"><i id="bar-dmg"></i></div><b></b></div>
+          <div class="stat"><span>Скорость</span><div class="bar spd"><i id="bar-spd"></i></div><b id="sel-speed">5,6 м/с</b></div>
+          <div class="stat"><span>Дальность</span><div class="bar rng"><i id="bar-rng"></i></div><b></b></div>
+        </div>
+        <div class="special-card">
+          <div class="special-top">
+            <span class="chip">Суперудар</span>
+            <b id="sel-special">Вихрь клинков</b>
+            <span class="cd-chip">Перезарядка: <span id="sel-cooldown">8 с</span></span>
+          </div>
+          <p id="sel-special-desc"></p>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-buy" class="btn buy hidden" type="button">Купить</button>
+          <button id="btn-play" class="btn btn-primary big" type="button">В бой!</button>
+          <button id="btn-help" class="btn btn-ghost" type="button">Как играть</button>
+        </div>
+        <p id="buy-hint" class="buy-hint"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- HUD боя -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hp-block left" id="p-hp-block">
+        <div class="hp-name"><span id="p-icon" class="hp-icon">⚔️</span><span id="p-name">Мечник</span></div>
+        <div class="hp-bar"><i id="p-hp-fill" class="hp-fill"></i></div>
+      </div>
+      <div class="hud-center">
+        <div class="timer" id="round-timer">1:30</div>
+        <div class="vs">РАУНД</div>
+      </div>
+      <div class="hp-block right" id="b-hp-block">
+        <div class="hp-name"><span id="b-name">Бот</span><span id="b-icon" class="hp-icon">🪓</span></div>
+        <div class="hp-bar"><i id="b-hp-fill" class="hp-fill enemy"></i></div>
+      </div>
+    </div>
+
+    <div class="hud-pills">
+      <div class="pill shells-pill" id="shells-pill"><span>🐚</span><b id="round-shells">0</b><small>ракушек</small></div>
+      <button id="btn-pause" class="pill pause-pill" type="button" aria-label="Пауза">Пауза</button>
+    </div>
+
+    <div id="special-box" class="special-box">
+      <div class="special-row">
+        <span class="special-key">E</span>
+        <span id="special-name">Суперудар</span>
+        <span id="special-state" class="special-state">готов</span>
+      </div>
+      <div class="special-bar"><i id="special-fill"></i></div>
+    </div>
+
+    <div id="key-hints" class="key-hints">
+      <span><b>WASD</b> движение</span>
+      <span><b>ЛКМ / J</b> удар</span>
+      <span><b>ПКМ / K</b> блок</span>
+      <span><b>Пробел</b> рывок</span>
+      <span><b>E</b> суперудар</span>
+      <span><b>Esc</b> пауза</span>
+    </div>
+
+    <div id="touch-controls">
+      <div id="joy" class="joy" aria-label="Джойстик движения">
+        <div class="joy-ring"></div>
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+      <div class="tbtns">
+        <button class="tbtn tbtn-special" id="tbtn-special" data-act="special" type="button">Супер</button>
+        <button class="tbtn tbtn-block" data-act="block" type="button">Блок</button>
+        <button class="tbtn tbtn-dodge" data-act="dodge" type="button">Рывок</button>
+        <button class="tbtn tbtn-attack" id="tbtn-attack" data-act="attack" type="button">Удар</button>
+      </div>
+    </div>
+
+    <div id="rotate-hint" class="rotate-hint">📱 Поверни телефон горизонтально — так удобнее!</div>
+    <div id="announce" class="announce"></div>
+  </div>
+
+  <!-- Результаты -->
+  <div id="results" class="overlay hidden">
+    <div class="card result-card">
+      <div class="res-kicker" id="res-kicker">Раунд окончен</div>
+      <h2 class="res-title win" id="res-title">Победа!</h2>
+      <p class="res-sub" id="res-sub"></p>
+      <div class="res-stats">
+        <div class="res-stat"><span>Время боя</span><b id="res-time">0:00</b></div>
+        <div class="res-stat"><span>Нанесено урона</span><b id="res-dmg">0</b></div>
+        <div class="res-stat gold"><span>Собрано ракушек</span><b id="res-shells">+0</b></div>
+        <div class="res-stat"><span>Всего ракушек</span><b id="res-wallet">0</b></div>
+      </div>
+      <div class="res-actions">
+        <button id="btn-again" class="btn btn-primary big" type="button">Ещё раунд</button>
+        <button id="btn-menu" class="btn btn-ghost" type="button">В меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Пауза -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="card pause-card">
+      <h2>Пауза</h2>
+      <p>Перевести дух перед новой схваткой?</p>
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn btn-primary big" type="button">Продолжить</button>
+        <button id="btn-restart" class="btn" type="button">Начать заново</button>
+        <button id="btn-pause-menu" class="btn btn-ghost" type="button">В меню</button>
+        <button id="btn-sound-pause" class="btn btn-ghost" type="button">🔊 Звук включён</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Помощь -->
+  <div id="help-screen" class="overlay hidden">
+    <div class="card help-card">
+      <div class="help-head">
+        <h2>Как играть</h2>
+        <button id="btn-help-close" class="x-btn" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="help-cols">
+        <div>
+          <h3>Цель</h3>
+          <p>Ты — гладиатор на арене Колизея. Побеждай бота-противника в бою один на один. Пока идёт раунд, собирай 🐚 ракушки на песке — после боя они остаются у тебя. На ракушки открываются новые классы бойцов.</p>
+          <h3>Управление на компьютере</h3>
+          <table class="keys">
+            <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / стрелки</td><td>движение: W — к врагу, S — от него, A/D — вбок</td></tr>
+            <tr><td><kbd>ЛКМ</kbd> / <kbd>J</kbd> / <kbd>F</kbd></td><td>атака (можно держать)</td></tr>
+            <tr><td><kbd>ПКМ</kbd> / <kbd>K</kbd></td><td>блок (держать)</td></tr>
+            <tr><td><kbd>Пробел</kbd> / <kbd>Shift</kbd> / <kbd>L</kbd></td><td>рывок-кувырок</td></tr>
+            <tr><td><kbd>E</kbd> / <kbd>Q</kbd> / <kbd>U</kbd></td><td>суперудар</td></tr>
+            <tr><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>пауза</td></tr>
+          </table>
+        </div>
+        <div>
+          <h3>Управление на телефоне</h3>
+          <p>Слева — джойстик для движения. Справа — кнопки: <b>Удар</b> (можно держать), <b>Блок</b> (держать), <b>Рывок</b> и <b>Супер</b>.</p>
+          <h3>Советы</h3>
+          <ul>
+            <li>Блок уменьшает урон, но суперудар пробивает защиту сильнее.</li>
+            <li>Рывок ненадолго делает тебя неуязвимым — уходи от ударов!</li>
+            <li>У каждого класса свой суперудар и своя дальность оружия.</li>
+            <li>Лучник силён на расстоянии, но слаб вблизи. Молотобоец — наоборот.</li>
+            <li>Ракушки появляются на поле во время боя — не забывай их подбирать.</li>
+            <li>Удары и суперудары сами поворачивают бойца к сопернику — целиться не нужно.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/math.js"></script>
+  <script src="js/glx.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/classes.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

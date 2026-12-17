@@ -1,0 +1,11 @@
+# профили и логи автотестов (браузерные данные)
+test/edge-profile/
+test/profile/
+test/logs/
+test/*_log.json
+
+# временные скриншоты, которые создают автотесты
+screenshots/desktop_*.png
+screenshots/debug_*.png
+screenshots/preview_*.png
+screenshots/mobile_*.png
