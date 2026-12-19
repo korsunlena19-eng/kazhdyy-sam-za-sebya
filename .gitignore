@@ -1,4 +1,4 @@
-# профили и логи автотестов (браузерные данные)
+﻿# профили и логи автотестов (браузерные данные)
 test/edge-profile/
 test/profile/
 test/logs/
@@ -9,3 +9,4 @@ screenshots/desktop_*.png
 screenshots/debug_*.png
 screenshots/preview_*.png
 screenshots/mobile_*.png
+screenshots/live-check*.png
