@@ -1,4 +1,4 @@
-﻿/* Проверка боевого процесса через CDP. Запуск: node play_test.mjs [порт] */
+/* Проверка боевого процесса через CDP. Запуск: node play_test.mjs [порт] */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -129,11 +129,11 @@ await sleep(350);
 await screenshot('desktop_roundover.png');
 await evaluate(`__game.simulate(2.1)`);
 await sleep(400);
-r = await evaluate(`JSON.stringify({state: __game.state, title: document.getElementById('res-title').textContent, kicker: document.getElementById('res-kicker').textContent, sub: document.getElementById('res-sub').textContent, time: document.getElementById('res-time').textContent, dmg: document.getElementById('res-dmg').textContent, shells: document.getElementById('res-shells').textContent, wallet: __game.wallet, resWallet: document.getElementById('res-wallet').textContent, overlay: !document.getElementById('results').classList.contains('hidden')})`);
+r = await evaluate(`JSON.stringify({state: __game.state, title: document.getElementById('res-title').textContent, kicker: document.getElementById('res-kicker').textContent, sub: document.getElementById('res-sub').textContent, time: document.getElementById('res-time').textContent, dmg: document.getElementById('res-dmg').textContent, shells: document.getElementById('res-shells').textContent, bonus: document.getElementById('res-bonus').textContent, earned: document.getElementById('res-earned').textContent, wallet: __game.wallet, resWallet: document.getElementById('res-wallet').textContent, overlay: !document.getElementById('results').classList.contains('hidden')})`);
 console.log('RESULTS:', r);
 const rr = JSON.parse(r);
 check(rr.state === 'results' && rr.overlay, 'экран результатов открывается', r);
-check(rr.title === 'Победа!' && rr.shells === '+1' && rr.wallet === 1, 'результаты: победа, +1 ракушка, кошелёк пополнен', r);
+check(rr.title === 'Победа!' && rr.shells === '+1' && rr.bonus === '+5' && rr.earned === '+6' && rr.wallet === 6, 'результаты: победа, +1 с арены, +5 за победу, кошелёк 6', r);
 await screenshot('desktop_results.png');
 
 // ---------- ещё раунд

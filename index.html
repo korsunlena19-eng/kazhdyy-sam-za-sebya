@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#1a1009">
-  <meta name="description" content="Каждый сам за себя — 3D-бои в Колизее. Роблокс-человечки, шесть классов с разным оружием, бой против бота и ракушки для открытия новых бойцов. Играть можно в браузере на компьютере и телефоне.">
+  <meta name="description" content="Каждый сам за себя — 3D-бои в Колизее. Роблокс-человечки, 21 класс с разным оружием и суперударами, бой против бота и ракушки за победы. Играть можно в браузере на компьютере и телефоне.">
   <meta property="og:title" content="Каждый сам за себя — 3D-бои в Колизее">
-  <meta property="og:description" content="Выбери класс, победи бота и собирай ракушки, чтобы открыть новых бойцов!">
+  <meta property="og:description" content="21 класс бойцов, Колизей и бой с ботом. Побеждай, собирай ракушки и открывай новых бойцов!">
   <meta property="og:type" content="website">
   <title>Каждый сам за себя — 3D-бои в Колизее</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
@@ -53,7 +53,7 @@
       <section class="panel class-panel" aria-label="Классы бойцов">
         <h2 class="panel-title">Выбери бойца</h2>
         <div id="class-cards" class="class-cards"></div>
-        <p class="panel-note">Три бойца — бесплатно. Остальных открывай за <b>🐚 ракушки</b>: они появляются на арене во время боя. Собранные ракушки остаются у тебя после раунда.</p>
+        <p class="panel-note"><b>21 боец</b>: трое — бесплатно, остальные 18 открываются за <b>🐚 ракушки</b>. Ракушки появляются на арене во время боя, а за победу ты получаешь ещё <b>+5 🐚</b>!</p>
       </section>
 
       <div class="menu-center-spacer" aria-hidden="true"></div>
@@ -158,7 +158,9 @@
       <div class="res-stats">
         <div class="res-stat"><span>Время боя</span><b id="res-time">0:00</b></div>
         <div class="res-stat"><span>Нанесено урона</span><b id="res-dmg">0</b></div>
-        <div class="res-stat gold"><span>Собрано ракушек</span><b id="res-shells">+0</b></div>
+        <div class="res-stat gold"><span>Собрано на арене</span><b id="res-shells">+0</b></div>
+        <div class="res-stat gold"><span>Награда за победу</span><b id="res-bonus">+0</b></div>
+        <div class="res-stat"><span>Получено за раунд</span><b id="res-earned">+0</b></div>
         <div class="res-stat"><span>Всего ракушек</span><b id="res-wallet">0</b></div>
       </div>
       <div class="res-actions">
@@ -192,7 +194,7 @@
       <div class="help-cols">
         <div>
           <h3>Цель</h3>
-          <p>Ты — гладиатор на арене Колизея. Побеждай бота-противника в бою один на один. Пока идёт раунд, собирай 🐚 ракушки на песке — после боя они остаются у тебя. На ракушки открываются новые классы бойцов.</p>
+          <p>Ты — гладиатор на арене Колизея. Побеждай бота-противника в бою один на один. Пока идёт раунд, собирай 🐚 ракушки на песке, а за победу получай ещё <b>+5 🐚</b>. После боя ракушки остаются у тебя — на них открываются новые классы бойцов. Всего бойцов <b>21</b>: трое бесплатных и 18 платных.</p>
           <h3>Управление на компьютере</h3>
           <table class="keys">
             <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / стрелки</td><td>движение: W — к врагу, S — от него, A/D — вбок</td></tr>

@@ -47,7 +47,7 @@ await screenshot('mobile_menu_landscape.png');
 let r = await evaluate(`(() => { const R = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return {l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom)}; }; const cc = document.getElementById('class-cards'); return JSON.stringify({ w: innerWidth, h: innerHeight, touch: document.body.classList.contains('touch'), cards: document.querySelectorAll('.class-card').length, play: R('#btn-play'), buyHint: R('#buy-hint'), classPanel: R('.class-panel'), infoPanel: R('.info-panel'), ccScroll: cc.scrollHeight, ccClient: cc.clientHeight, title: R('.brand h1') }); })()`);
 console.log('MENU LAYOUT:', r);
 let L = JSON.parse(r);
-check(L.touch && L.cards === 6, 'мобильный режим: 6 классов, сенсорный UI', r);
+check(L.touch && L.cards === 21, 'мобильный режим: 21 класс, сенсорный UI', r);
 check(L.play.b <= L.h && L.play.t >= 0 && L.play.l >= 0 && L.play.r <= L.w, 'кнопка «В бой!» видна в ландшафте 844×390', JSON.stringify(L.play));
 check(L.classPanel.b <= L.h + 1 && L.infoPanel.b <= L.h + 1, 'панели помещаются по высоте', JSON.stringify({ c: L.classPanel, i: L.infoPanel }));
 

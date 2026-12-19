@@ -8,6 +8,7 @@
   const ROUND_TIME = 90;
   const SHELL_MAX = 4;
   const SHELL_INTERVAL = 3.2;
+  const WIN_BONUS = 5; // награда ракушками за победу в раунде
   const CAM_RADIUS = 15.9;
 
   const $id = function (id) { return document.getElementById(id); };
@@ -252,10 +253,9 @@
         btn.type = 'button';
         btn.className = 'class-card' + (this.selected === c.id ? ' selected' : '') + (unlocked ? '' : ' locked');
         btn.dataset.id = c.id;
-        const st = unlocked ? (c.cost === 0 ? 'бесплатно' : 'открыт') : ('🐚 ' + c.cost);
+        const st = unlocked ? (c.cost === 0 ? 'бесплатно' : 'открыт') : ('🔒 ' + c.cost + ' 🐚');
         btn.innerHTML = '<span class="cc-icon">' + c.icon + '</span>' +
-          '<span class="cc-text"><span class="cc-name">' + c.name + '</span><span class="cc-status">' + st + '</span></span>' +
-          (unlocked ? '' : '<span class="cc-lock">🔒</span>');
+          '<span class="cc-text"><span class="cc-name">' + c.name + '</span><span class="cc-status">' + st + '</span></span>';
         btn.addEventListener('click', () => { this.sfx.unlock(); this.selectClass(c.id); });
         wrap.appendChild(btn);
       }
@@ -710,8 +710,12 @@
       if (this.round && !this.round.banked) {
         this.round.banked = true;
         this.round.shellsBanked = this.round.shells;
-        if (this.round.shells > 0) {
-          this.wallet += this.round.shells;
+        // победа в раунде приносит дополнительную награду ракушками
+        const bonus = this.winner === 'player' ? WIN_BONUS : 0;
+        this.round.bonus = bonus;
+        this.round.shellsTotal = this.round.shells + bonus;
+        if (this.round.shellsTotal > 0) {
+          this.wallet += this.round.shellsTotal;
           this.saveProgress();
           this.updateWalletUi();
         }
@@ -1053,7 +1057,7 @@
             const d = Math.hypot(e.x - f.x, e.z - f.z);
             if (d <= (sp.hitRadius || 1.5)) {
               f.specialHitDone = true;
-              this.applyDamage(e, sp.damage * f.dmgScale, f, { special: true, knock: sp.knock || 5, srcX: f.x - f.specDirX * 0.5, srcZ: f.z - f.specDirZ * 0.5 });
+              this.applyDamage(e, sp.damage * f.dmgScale, f, { special: true, knock: sp.knock || 5, pierce: !!sp.pierce, srcX: f.x - f.specDirX * 0.5, srcZ: f.z - f.specDirZ * 0.5 });
             }
           }
         } else if (type === 'volley') {
@@ -1068,7 +1072,7 @@
           if (!f.specialHitDone && st >= sp.hitAt) {
             f.specialHitDone = true;
             const d = Math.hypot(e.x - f.x, e.z - f.z);
-            if (d <= sp.radius) this.applyDamage(e, sp.damage * f.dmgScale, f, { special: true, knock: sp.knock || 5, srcX: f.x, srcZ: f.z });
+            if (d <= sp.radius) this.applyDamage(e, sp.damage * f.dmgScale, f, { special: true, knock: sp.knock || 5, pierce: !!sp.pierce, srcX: f.x, srcZ: f.z });
             this.dustRing(f.x, f.z, sp.radius, 26, [0.86, 0.75, 0.55, 0.5], 3.4);
             this.dustRing(f.x, f.z, sp.radius * 0.7, 14, [1.0, 0.8, 0.4, 0.8], 2.2);
           }
@@ -1087,11 +1091,21 @@
             const cx = isQuake ? f.x : f.x + Math.sin(f.yaw) * (sp.reach || 0);
             const cz = isQuake ? f.z : f.z + Math.cos(f.yaw) * (sp.reach || 0);
             const d = Math.hypot(e.x - cx, e.z - cz);
-            if (d <= sp.radius + 0.2) this.applyDamage(e, sp.damage * f.dmgScale, f, { special: true, heavy: true, knock: sp.knock || 6, srcX: cx, srcZ: cz });
+            if (d <= sp.radius + 0.2) this.applyDamage(e, sp.damage * f.dmgScale, f, { special: true, heavy: true, knock: sp.knock || 6, pierce: !!sp.pierce, srcX: cx, srcZ: cz });
             this.dustRing(cx, cz, sp.radius, isQuake ? 40 : 28, [0.88, 0.78, 0.58, 0.6], isQuake ? 5.0 : 3.8);
             this.burst(cx, 0.35, cz, [1.0, 0.72, 0.35], isQuake ? 24 : 16, 3.6, 0.34, 0.55, -4.5);
             if (isQuake) this.sfx.quake(); else this.sfx.slam();
             this.shake = Math.max(this.shake, isQuake ? 0.7 : 0.55);
+          }
+        } else if (type === 'orb') {
+          if (!f.specialHitDone && st >= sp.hitAt) {
+            f.specialHitDone = true;
+            this.spawnOrb(f, e, sp);
+          }
+        } else if (type === 'heal') {
+          if (!f.specialHitDone && st >= sp.hitAt) {
+            f.specialHitDone = true;
+            this.healFighter(f, sp);
           }
         }
         if (f.specialT >= sp.dur) f.specialT = -1;
@@ -1259,7 +1273,7 @@
       const nx = dxs / sd, nz = dzs / sd;
       const fx = Math.sin(target.yaw), fz = Math.cos(target.yaw);
       const facing = nx * fx + nz * fz;
-      const blocked = !!target.blocking && facing > 0.05;
+      const blocked = !!target.blocking && facing > 0.05 && !opts.pierce;
       let dmg = amount;
       if (blocked) dmg *= opts.special ? 0.55 : 0.25;
       if (!opts.special) dmg *= 0.92 + Math.random() * 0.16;
@@ -1385,6 +1399,8 @@
         else if (sp.type === 'quake') use = d < 3.8;
         else if (sp.type === 'lunge') use = d > 2.2 && d < 7.5;
         else if (sp.type === 'volley') use = d > 3.5 && d < 13;
+        else if (sp.type === 'orb') use = d > 2.6 && d < 12.5;
+        else if (sp.type === 'heal') use = f.hp < f.maxHp * 0.55;
         if (use && Math.random() < 0.75) {
           if (this.trySpecial(f, e)) {
             ai.specialThink = 1.0;
@@ -1466,20 +1482,45 @@
 
     /* ============================ снаряды ============================ */
 
+    /* стрела, болт, копьё или камень (в зависимости от класса) */
     spawnArrow(f, e, damage, special, angleOffset, speed) {
+      const sp = f.cls.special;
+      const kind = (special && sp.projectile) || f.cls.projectile || 'arrow';
+      const pierce = special ? !!sp.pierce : false;
+      const knock = special ? (sp.knock !== undefined ? sp.knock : 2.2) : 2.2;
       const ang = Math.atan2(e.x - f.x, e.z - f.z) + (angleOffset || 0);
       const vx = Math.sin(ang) * speed, vz = Math.cos(ang) * speed;
-      const node = global.makeArrowModel(this.mesh, f.kind === 'player' ? [0.35, 0.8, 1.0] : [1.0, 0.5, 0.35]);
+      const node = global.makeProjectileModel(this.mesh, kind, f.kind === 'player' ? [0.35, 0.8, 1.0] : [1.0, 0.5, 0.35]);
       const x = f.x + Math.sin(ang) * 0.75, z = f.z + Math.cos(ang) * 0.75;
       node.pos[0] = x; node.pos[1] = 1.35; node.pos[2] = z;
       node.rot[1] = ang;
       this.roots.push(node);
       this.projectiles.push({
-        x: x, z: z, vx: vx, vz: vz, damage: damage, owner: f, special: !!special,
-        life: 1.5, node: node, trailT: 0, ang: ang
+        x: x, z: z, vx: vx, vz: vz, damage: damage, owner: f, special: !!special, kind: kind,
+        pierce: pierce, knock: knock, life: 1.5, node: node, trailT: 0, ang: ang
       });
-      // небольшой выброс искр с лука
-      this.burst(x, 1.35, z, [1.0, 0.9, 0.65], 3, 1.4, 0.16, 0.2, 0);
+      // небольшой выброс искр при выстреле
+      const col = kind === 'stone' ? [0.82, 0.76, 0.64] : kind === 'bolt' ? [0.8, 0.9, 1.0] : [1.0, 0.9, 0.65];
+      this.burst(x, 1.35, z, col, 3, 1.4, 0.16, 0.2, 0);
+    }
+
+    /* огненный шар пироманта */
+    spawnOrb(f, e, sp) {
+      const dx = e.x - f.x, dz = e.z - f.z;
+      const d = Math.hypot(dx, dz) || 1;
+      const ang = Math.atan2(dx, dz);
+      const vx = dx / d * sp.speed, vz = dz / d * sp.speed;
+      const node = global.makeProjectileModel(this.mesh, 'orb');
+      const x = f.x + dx / d * 0.85, z = f.z + dz / d * 0.85;
+      node.pos[0] = x; node.pos[1] = 1.35; node.pos[2] = z;
+      node.rot[1] = ang;
+      this.roots.push(node);
+      this.projectiles.push({
+        x: x, z: z, vx: vx, vz: vz, damage: sp.damage * f.dmgScale, owner: f, special: true, kind: 'orb',
+        explodeRadius: sp.explosionRadius || 2.6, knock: sp.knock || 6, life: 1.15, node: node, trailT: 0, ang: ang, pierce: false
+      });
+      this.burst(x, 1.35, z, [1.0, 0.6, 0.2], 10, 2.4, 0.3, 0.35, 0);
+      this.sfx.fireball();
     }
 
     updateProjectiles(dt) {
@@ -1487,38 +1528,67 @@
         const p = this.projectiles[i];
         p.life -= dt;
         const target = p.owner === this.player ? this.bot : this.player;
+        const orb = p.kind === 'orb';
         const steps = 4;
         const sx = p.vx * dt / steps, sz = p.vz * dt / steps;
-        let hit = false, dead = false;
-        for (let s = 0; s < steps && !hit; s++) {
+        let explode = false, dead = false;
+        for (let s = 0; s < steps && !explode && !dead; s++) {
           p.x += sx; p.z += sz;
-          if (!target.dead && Math.hypot(target.x - p.x, target.z - p.z) <= 0.66) {
-            hit = this.applyDamage(target, p.damage, p.owner, {
-              special: p.special, heavy: false, knock: 2.2,
+          if (orb) {
+            if (!target.dead && Math.hypot(target.x - p.x, target.z - p.z) <= 0.72) { explode = true; break; }
+          } else if (!target.dead && Math.hypot(target.x - p.x, target.z - p.z) <= 0.66) {
+            this.applyDamage(target, p.damage, p.owner, {
+              special: p.special, heavy: false, knock: p.knock || 2.2, pierce: !!p.pierce,
               srcX: p.x - Math.sin(p.ang) * 0.6, srcZ: p.z - Math.cos(p.ang) * 0.6, projectile: true
             });
-            if (!hit) { hit = true; /* прошло сквозь неуязвимого */ }
             dead = true;
           }
-          if (Math.hypot(p.x, p.z) > PLAY_RADIUS + 2.2) { dead = true; break; }
+          if (!dead && Math.hypot(p.x, p.z) > PLAY_RADIUS + 2.2) { if (orb) explode = true; dead = true; break; }
         }
-        if (p.life <= 0) dead = true;
+        if (p.life <= 0) { if (orb) explode = true; dead = true; }
+        if (orb && explode) {
+          const rad = p.explodeRadius || 2.6;
+          if (!target.dead && Math.hypot(target.x - p.x, target.z - p.z) <= rad) {
+            this.applyDamage(target, p.damage, p.owner, {
+              special: true, heavy: true, knock: p.knock || 6,
+              srcX: p.x - Math.sin(p.ang) * 0.4, srcZ: p.z - Math.cos(p.ang) * 0.4
+            });
+          }
+          // огненный взрыв
+          this.burst(p.x, 1.15, p.z, [1.0, 0.62, 0.20], 26, 5.0, 0.5, 0.55, -2.0);
+          this.burst(p.x, 1.15, p.z, [1.0, 0.85, 0.45], 14, 3.2, 0.34, 0.45, 1.2);
+          this.dustRing(p.x, p.z, rad, 22, [0.42, 0.36, 0.32, 0.5], 3.6);
+          this.sfx.fireballBoom();
+          this.shake = Math.max(this.shake, 0.5);
+          dead = true;
+        }
         p.trailT -= dt;
         if (dead) {
-          this.burst(p.x, 1.35, p.z, [0.9, 0.85, 0.7], 5, 2.0, 0.18, 0.25, -4);
+          const fxCol = p.kind === 'stone' ? [0.82, 0.76, 0.64] : p.kind === 'bolt' ? [0.8, 0.9, 1.0] : [0.9, 0.85, 0.7];
+          if (!orb) this.burst(p.x, 1.35, p.z, fxCol, 5, 2.0, 0.18, 0.25, -4);
           this.removeRoot(p.node);
           this.projectiles.splice(i, 1);
           continue;
         }
         if (p.trailT <= 0) {
-          p.trailT = 0.028;
-          this.spark.spawn({
-            x: p.x, y: 1.35 + (Math.random() - 0.5) * 0.08, z: p.z, vx: 0, vy: 0.05, vz: 0,
-            size: 0.17, endSize: 0.02, color: [1.0, 0.9, 0.7, 0.75], life: 0.22, gravity: 0, drag: 1.5
-          });
+          p.trailT = orb ? 0.02 : 0.028;
+          if (orb) {
+            this.spark.spawn({
+              x: p.x + (Math.random() - 0.5) * 0.2, y: 1.35 + (Math.random() - 0.5) * 0.2, z: p.z + (Math.random() - 0.5) * 0.2,
+              vx: (Math.random() - 0.5) * 0.6, vy: 0.3 + Math.random() * 0.4, vz: (Math.random() - 0.5) * 0.6,
+              size: 0.42, endSize: 0.05, color: [1.0, 0.5 + Math.random() * 0.25, 0.14], life: 0.35, gravity: 0.4, drag: 1.2
+            });
+          } else {
+            const tc = p.kind === 'stone' ? [0.85, 0.8, 0.7, 0.6] : p.kind === 'bolt' ? [0.75, 0.88, 1.0, 0.75] : [1.0, 0.9, 0.7, 0.75];
+            this.spark.spawn({
+              x: p.x, y: 1.35 + (Math.random() - 0.5) * 0.08, z: p.z, vx: 0, vy: 0.05, vz: 0,
+              size: p.kind === 'javelin' ? 0.22 : 0.17, endSize: 0.02, color: tc, life: 0.22, gravity: 0, drag: 1.5
+            });
+          }
         }
         p.node.pos[0] = p.x; p.node.pos[1] = 1.35; p.node.pos[2] = p.z;
         p.node.rot[1] = p.ang;
+        if (p.kind === 'stone') { p.node.rot[0] += dt * 9; p.node.rot[2] += dt * 7; }
       }
     }
 
@@ -1592,12 +1662,37 @@
     }
 
     showPickup(x, z) {
-      // экранная подпись «+1 🐚» через проекцию
+      this.showToast('+1 🐚');
+    }
+
+    showToast(text) {
       const el = $id('pickup-toast');
-      if (!el || !this.scene.camera) return;
-      el.textContent = '+1 🐚';
+      if (!el) return;
+      el.textContent = text;
       el.classList.remove('show'); void el.offsetWidth;
       el.classList.add('show');
+    }
+
+    /* лечение (суперудар жреца) */
+    healFighter(f, sp) {
+      const before = f.hp;
+      const amount = Math.max(1, Math.round(f.maxHp * (sp.healFrac || 0.3)));
+      f.hp = Math.min(f.maxHp, f.hp + amount);
+      const healed = f.hp - before;
+      for (let i = 0; i < 26; i++) {
+        const a = Math.random() * TAU, r = 0.4 + Math.random() * 0.7;
+        this.spark.spawn({
+          x: f.x + Math.cos(a) * r, y: 0.3 + Math.random() * 1.8, z: f.z + Math.sin(a) * r,
+          vx: 0, vy: 0.9 + Math.random() * 0.8, vz: 0, size: 0.3, endSize: 0.04,
+          color: [0.6 + Math.random() * 0.3, 1.0, 0.55], life: 0.5 + Math.random() * 0.4, gravity: 0.3, drag: 0.8
+        });
+      }
+      this.dustRing(f.x, f.z, 1.4, 12, [0.75, 0.95, 0.6, 0.45], 1.8);
+      this.sfx.heal();
+      if (f.kind === 'player') {
+        this.hudCache.pp = -1;
+        this.showToast('+' + healed + ' HP');
+      }
     }
 
     pulseEl(el) {
@@ -1653,12 +1748,16 @@
       title.className = 'res-title ' + (draw ? 'draw' : (won ? 'win' : 'lose'));
       let sub = '';
       if (draw) sub = 'Никто не уступил — попробуй ещё раз!';
-      else if (won) sub = timeOut ? 'Ты оказался стойче к концу времени!' : 'Соперник повержен! Ты — лучший на арене!';
+      else if (won) sub = (timeOut ? 'Ты оказался стойче к концу времени!' : 'Соперник повержен! Ты — лучший на арене!') + ' Награда за победу: +' + WIN_BONUS + ' 🐚!';
       else sub = timeOut ? 'Время вышло, а соперник оказался крепче. Реванш?' : 'Соперник оказался сильнее. Попробуй другого бойца или реванш!';
       $id('res-sub').textContent = sub;
       $id('res-time').textContent = fmtTime(this.round.time);
       $id('res-dmg').textContent = String(Math.round(this.player.dmgDealt));
       $id('res-shells').textContent = '+' + this.round.shellsBanked;
+      const bonus = this.round.bonus || 0;
+      const total = this.round.shellsTotal === undefined ? this.round.shellsBanked : this.round.shellsTotal;
+      $id('res-bonus').textContent = '+' + bonus;
+      $id('res-earned').textContent = '+' + total;
       $id('res-wallet').textContent = String(this.wallet);
       $id('results').classList.remove('hidden');
       this.sfx.setMode('menu');

@@ -78,11 +78,11 @@ o = JSON.parse(r);
 check(o.w === 'draw' && o.title === 'Ничья!', 'ничья по времени', r);
 
 // ---------- ракушки остаются при выходе в меню и не удваиваются
-r = await evaluate(`(() => { const g = __game; g.wallet = 0; g.unlocked = []; g.saveProgress(); g.updateWalletUi(); g.selected = 'sword'; g.startRound('bow'); g.simulate(3.4); g.botThink = function (f) { f.aiMoveX = 0; f.aiMoveZ = 0; f.aiBlock = false; }; g.round.shells = 7; g.goMenu(); const w1 = g.wallet; g.startRound('bow'); g.simulate(0.2); g.goMenu(); const w2 = g.wallet; g.selected = 'sword'; g.startRound('bow'); g.simulate(3.4); g.round.shells = 3; g.round.timeLeft = 0.05; g.bot.hp = 1; g.simulate(0.2); const banked = g.round.shellsBanked; g.simulate(2.3); const w3 = g.wallet; return JSON.stringify({w1, w2, banked, w3, state: g.state, title: document.getElementById('res-title').textContent}); })()`);
+r = await evaluate(`(() => { const g = __game; g.wallet = 0; g.unlocked = []; g.saveProgress(); g.updateWalletUi(); g.selected = 'sword'; g.startRound('bow'); g.simulate(3.4); g.botThink = function (f) { f.aiMoveX = 0; f.aiMoveZ = 0; f.aiBlock = false; }; g.round.shells = 7; g.goMenu(); const w1 = g.wallet; g.startRound('bow'); g.simulate(0.2); g.goMenu(); const w2 = g.wallet; g.selected = 'sword'; g.startRound('bow'); g.simulate(3.4); g.round.shells = 3; g.round.timeLeft = 0.05; g.bot.hp = 1; g.simulate(0.2); const banked = g.round.shellsBanked; g.simulate(2.3); const w3 = g.wallet; return JSON.stringify({w1, w2, banked, bonus: g.round.bonus, earned: g.round.shellsTotal, resBonus: document.getElementById('res-bonus').textContent, w3, state: g.state, title: document.getElementById('res-title').textContent}); })()`);
 console.log('BANK:', r);
 o = JSON.parse(r);
 check(o.w1 === 7 && o.w2 === 7, 'ракушки сохраняются при выходе в меню без удвоения', r);
-check(o.banked === 3 && o.w3 === 10, 'ракушки начисляются после раунда один раз', r);
+check(o.banked === 3 && o.bonus === 5 && o.earned === 8 && o.w3 === 15, 'ракушки начисляются после раунда один раз, победа даёт бонус +5', r);
 
 // ---------- Enter в меню запускает бой, клик по canvas с атакой работает
 await evaluate(`__game.goMenu()`);

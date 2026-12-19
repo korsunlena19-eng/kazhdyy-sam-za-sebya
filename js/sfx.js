@@ -1,4 +1,4 @@
-﻿/* Каждый сам за себя — синтезированные звуки и боевая музыка (WebAudio, без файлов) */
+/* Каждый сам за себя — синтезированные звуки и боевая музыка (WebAudio, без файлов) */
 (function (global) {
   'use strict';
 
@@ -346,6 +346,24 @@
       this._tone({ type: 'sine', f0: 990, dur: 0.4, vol: 0.2 });
       this._tone({ type: 'triangle', f0: 1320, dur: 0.3, vol: 0.08 });
       this.cheer(0.1);
+    }
+
+    fireball() {
+      this._noise({ dur: 0.45, vol: 0.10, filter: 'bandpass', freq: 300, f1: 1600, q: 0.9, attack: 0.12 });
+      this._tone({ type: 'sawtooth', f0: 110, f1: 260, dur: 0.35, vol: 0.07, attack: 0.05 });
+      this._tone({ type: 'sine', f0: 320, f1: 180, dur: 0.3, vol: 0.09 });
+    }
+
+    fireballBoom() {
+      this._tone({ type: 'sine', f0: 140, f1: 38, dur: 0.5, vol: 0.42, linear: true });
+      this._noise({ dur: 0.55, vol: 0.24, filter: 'lowpass', freq: 1200, f1: 300, attack: 0.01 });
+      this._noise({ dur: 0.25, vol: 0.08, filter: 'highpass', freq: 2500 });
+    }
+
+    heal() {
+      const seq = [76, 79, 83, 88];
+      for (let i = 0; i < seq.length; i++) this._bell(NOTE(seq[i]), i * 0.07, 0.11, 0.6);
+      this._tone({ type: 'sine', f0: 523, f1: 1046, dur: 0.4, vol: 0.05, attack: 0.1 });
     }
 
     cheer(vol) {

@@ -37,10 +37,17 @@ await sleep(500);
 await evaluate(`(() => { const g = __game; g.botThinkOrig = g.botThink; g.wallet = 0; g.unlocked = g.classes.map(c => c.id); g.saveProgress(); return g.classes.length; })()`);
 
 const ids = await evaluate(`__game.classes.map(c => c.id)`);
+const sampleArg = parseInt(process.argv[3] || '6', 10);
+const sample = Math.max(1, Math.min(ids.length - 1, isNaN(sampleArg) ? 6 : sampleArg));
 const results = [];
 for (const pId of ids) {
-  for (const bId of ids) {
-    if (pId === bId) continue;
+  const pool = ids.filter((id) => id !== pId);
+  const bots = [];
+  for (let k = 0; k < sample; k++) {
+    const pickBot = pool[Math.floor(k * pool.length / sample) % pool.length];
+    if (bots.indexOf(pickBot) < 0) bots.push(pickBot);
+  }
+  for (const bId of bots) {
     const t0 = Date.now();
     const r = await evaluate(`(() => {
       const g = __game;

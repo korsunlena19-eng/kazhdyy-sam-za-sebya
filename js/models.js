@@ -14,7 +14,22 @@
     bow: { r: -0.45, l: -0.95, rz: 0.10, lz: -0.10 },
     axe: { r: -1.00, l: -0.40, rz: 0.16, lz: -0.14 },
     daggers: { r: -0.95, l: -0.95, rz: 0.14, lz: -0.14 },
-    hammer: { r: -1.05, l: -0.42, rz: 0.16, lz: -0.14 }
+    hammer: { r: -1.05, l: -0.42, rz: 0.16, lz: -0.14 },
+    samurai: { r: -0.95, l: -0.35, rz: 0.12, lz: -0.16 },
+    slinger: { r: -0.45, l: -0.95, rz: 0.10, lz: -0.10 },
+    reaper: { r: -1.05, l: -0.35, rz: 0.14, lz: -0.16 },
+    guard: { r: -1.05, l: -0.35, rz: 0.10, lz: -0.16 },
+    tamer: { r: -0.95, l: -0.35, rz: 0.12, lz: -0.16 },
+    mace: { r: -1.05, l: -0.42, rz: 0.16, lz: -0.14 },
+    flail: { r: -1.00, l: -0.42, rz: 0.16, lz: -0.14 },
+    brawler: { r: -0.95, l: -0.95, rz: 0.14, lz: -0.14 },
+    javelineer: { r: -0.45, l: -0.95, rz: 0.10, lz: -0.10 },
+    priest: { r: -1.00, l: -0.35, rz: 0.12, lz: -0.16 },
+    pyromancer: { r: -1.00, l: -0.35, rz: 0.12, lz: -0.16 },
+    crossbow: { r: -0.45, l: -0.95, rz: 0.10, lz: -0.10 },
+    lumberjack: { r: -0.95, l: -0.95, rz: 0.14, lz: -0.14 },
+    breaker: { r: -1.00, l: -0.38, rz: 0.14, lz: -0.15 },
+    paladin: { r: -0.95, l: -0.40, rz: 0.14, lz: -0.15 }
   };
 
   const clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
@@ -280,6 +295,209 @@
         for (const leg of [this.legL, this.legR]) {
           this._box(leg, P.metal, [0, -0.40, 0.17], [0.27, 0.42, 0.05], null, metalOpts);
         }
+      } else if (id === 'samurai') {
+        // кабуто с золотым полумесяцем
+        this._box(head, P.metal, [0, 0.24, 0], [0.52, 0.16, 0.52], null, metalOpts);
+        this._box(head, P.metal, [0, 0.19, 0], [0.56, 0.06, 0.56], null, metalOpts);
+        for (const s of [-1, 1]) this._box(head, P.metal, [s * 0.30, 0.10, -0.02], [0.09, 0.24, 0.46], [0, 0, s * 0.25], metalOpts);
+        this._box(head, P.accent, [0, 0.36, 0.255], [0.07, 0.20, 0.05], null, metalOpts);
+        for (const s of [-1, 1]) this._box(head, P.accent, [s * 0.11, 0.40, 0.255], [0.06, 0.22, 0.05], [0, 0, s * 0.55], metalOpts);
+        // лакированные наплечники и набедренники
+        for (const s of [-1, 1]) {
+          this._box(this.rig, P.cloth, [s * 0.48, 1.68, 0], [0.42, 0.20, 0.46], null, metalOpts);
+          this._box(this.rig, P.accent, [s * 0.48, 1.585, 0], [0.43, 0.05, 0.47], null, metalOpts);
+        }
+        this._box(this.rig, P.cloth, [0, 0.78, 0], [0.66, 0.30, 0.40], null, { specular: 0.05 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.67, 0.07, 0.41], null, metalOpts);
+        for (const s of [-1, 1]) this._box(this.rig, P.accent, [s * 0.17, 0.76, 0.20], [0.10, 0.24, 0.03], null, metalOpts);
+      } else if (id === 'slinger') {
+        // косынка на голове
+        this._box(head, P.cloth, [0, 0.25, 0], [0.54, 0.12, 0.54], null, { specular: 0.03 });
+        for (const s of [-1, 1]) this._box(head, P.cloth, [s * 0.25, 0.08, -0.01], [0.07, 0.30, 0.48], null, { specular: 0.03 });
+        this._box(head, P.cloth, [0, 0.04, -0.245], [0.50, 0.36, 0.07], null, { specular: 0.03 });
+        this._box(this.rig, P.cloth, [0, 1.58, 0], [0.60, 0.14, 0.46], null, { specular: 0.03 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.65, 0.10, 0.39], null, { specular: 0.05 });
+        this._box(this.rig, P.accent, [0.26, 0.86, 0.16], [0.20, 0.20, 0.14], null, { specular: 0.05 });
+        this._box(this.rig, P.cloth, [0, 0.78, 0], [0.62, 0.26, 0.38], null, { specular: 0.03 });
+        for (const s of [1, -1]) {
+          const arm = s === 1 ? this.armR : this.armL;
+          this._box(arm, P.accent, [0, -0.46, 0], [0.29, 0.13, 0.31], null, { specular: 0.05 });
+        }
+      } else if (id === 'reaper') {
+        const hood = [0.10, 0.10, 0.13];
+        this._box(head, hood, [0, 0.25, 0], [0.54, 0.14, 0.54], null, { specular: 0.03 });
+        for (const s of [-1, 1]) this._box(head, hood, [s * 0.25, 0.05, -0.01], [0.08, 0.38, 0.50], null, { specular: 0.03 });
+        this._box(head, hood, [0, 0.02, -0.25], [0.52, 0.44, 0.08], null, { specular: 0.03 });
+        // костяная маска-челюсть
+        this._box(head, BONE, [0, -0.10, 0.243], [0.34, 0.13, 0.03], null, { specular: 0.1 });
+        for (const s of [-1, 1]) this._box(head, [0.12, 0.1, 0.08], [s * 0.075, -0.11, 0.262], [0.03, 0.09, 0.012], null, { castShadow: false });
+        // рваный плащ и костяные наплечники
+        this._box(this.rig, P.cloth, [0, 1.25, -0.255], [0.60, 0.90, 0.06], [0.12, 0, 0], { specular: 0.03 });
+        for (const s of [-1, 0, 1]) this._box(this.rig, P.cloth, [s * 0.2, 0.74, -0.30], [0.18, 0.30, 0.05], [0.12, 0, 0], { specular: 0.03 });
+        this._box(this.rig, P.accent, [0, 1.66, -0.215], [0.64, 0.09, 0.10], null, metalOpts);
+        for (const s of [-1, 1]) this._box(this.rig, BONE, [s * 0.47, 1.70, 0], [0.30, 0.13, 0.40], [0, 0, s * 0.2], { specular: 0.1 });
+      } else if (id === 'guard') {
+        for (const s of [-1, 1]) this._box(this.rig, P.metal, [s * 0.46, 1.69, 0], [0.36, 0.16, 0.40], null, metalOpts);
+        this._box(head, P.metal, [0, 0.24, 0], [0.50, 0.15, 0.50], null, metalOpts);
+        for (const s of [-1, 1]) this._box(head, P.metal, [s * 0.245, 0.04, 0], [0.05, 0.28, 0.42], null, metalOpts);
+        this._box(head, P.cloth, [0, 0.38, 0], [0.12, 0.18, 0.46], null, { specular: 0.04 });
+        this._box(head, P.cloth, [0, 0.31, -0.30], [0.10, 0.30, 0.16], [-0.55, 0, 0], { specular: 0.04 });
+        this._box(this.rig, P.cloth, [0, 0.78, 0], [0.64, 0.28, 0.38], null, { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.65, 0], [0.66, 0.06, 0.40], null, metalOpts);
+        this._box(this.rig, P.cloth, [0, 1.36, 0.185], [0.28, 0.42, 0.03], null, { specular: 0.04 });
+      } else if (id === 'tamer') {
+        // широкополая шляпа
+        this._box(head, P.cloth, [0, 0.27, 0], [0.72, 0.05, 0.72], null, { specular: 0.05 });
+        this._box(head, P.cloth, [0, 0.38, 0], [0.36, 0.20, 0.36], null, { specular: 0.05 });
+        this._box(head, P.accent, [0, 0.305, 0], [0.38, 0.045, 0.38], null, metalOpts);
+        // шейный платок и жилет
+        this._box(this.rig, P.accent, [0, 1.60, 0.02], [0.58, 0.10, 0.44], null, { specular: 0.05 });
+        this._box(this.rig, P.accent, [0.10, 1.44, -0.20], [0.14, 0.30, 0.06], [0.3, 0, 0.15], { specular: 0.05 });
+        this._box(this.rig, P.cloth, [0, 1.30, 0.185], [0.36, 0.50, 0.03], null, { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.65, 0.09, 0.39], null, { specular: 0.08 });
+        for (const s of [-1, 1]) this._box(this.rig, P.cloth, [s * 0.34, 1.52, 0], [0.22, 0.16, 0.42], null, { specular: 0.04 });
+      } else if (id === 'mace') {
+        for (const s of [-1, 1]) {
+          this._box(this.rig, P.metal, [s * 0.47, 1.70, 0], [0.38, 0.20, 0.44], null, metalOpts);
+          this._box(this.rig, P.accent, [s * 0.47, 1.60, 0], [0.39, 0.045, 0.45], null, metalOpts);
+        }
+        this._box(this.rig, P.metal, [0, 1.34, 0.185], [0.46, 0.44, 0.04], null, metalOpts);
+        this._box(this.rig, P.cloth, [0, 0.77, 0], [0.64, 0.28, 0.38], null, { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.66, 0], [0.66, 0.06, 0.40], null, metalOpts);
+        this._box(head, P.metal, [0, 0.24, 0], [0.50, 0.15, 0.50], null, metalOpts);
+        for (const s of [-1, 1]) this._box(head, P.metal, [s * 0.245, 0.04, 0], [0.05, 0.28, 0.42], null, metalOpts);
+        this._box(head, P.cloth, [0, 0.36, -0.02], [0.10, 0.14, 0.46], null, { specular: 0.04 });
+        this._box(head, P.accent, [0, 0.185, 0.235], [0.34, 0.05, 0.03], null, metalOpts);
+      } else if (id === 'flail') {
+        // кожаный капюшон
+        this._box(head, P.accent, [0, 0.25, 0], [0.54, 0.13, 0.52], null, { specular: 0.04 });
+        for (const s of [-1, 1]) this._box(head, P.accent, [s * 0.25, 0.06, -0.01], [0.07, 0.34, 0.48], null, { specular: 0.04 });
+        this._box(head, P.accent, [0, 0.03, -0.245], [0.50, 0.40, 0.07], null, { specular: 0.04 });
+        // ремень через грудь
+        this._box(this.rig, P.accent, [0, 1.32, 0.188], [0.11, 0.80, 0.03], [0, 0, 0.62], { specular: 0.06 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.66, 0.10, 0.40], null, { specular: 0.06 });
+        this._box(this.rig, P.cloth, [0, 0.78, 0], [0.62, 0.28, 0.38], null, { specular: 0.04 });
+        for (const s of [-1, 1]) this._box(this.rig, P.cloth, [s * 0.47, 1.68, 0], [0.38, 0.18, 0.42], null, { specular: 0.04 });
+        for (const s of [1, -1]) {
+          const arm = s === 1 ? this.armR : this.armL;
+          this._box(arm, P.cloth, [0, -0.46, 0], [0.30, 0.17, 0.32], null, { specular: 0.05 });
+        }
+      } else if (id === 'brawler') {
+        // повязка на голове
+        this._box(head, P.cloth, [0, 0.15, 0.235], [0.48, 0.075, 0.02], null, { specular: 0.04 });
+        for (const s of [-1, 1]) this._box(head, P.cloth, [s * 0.245, 0.15, 0], [0.02, 0.075, 0.48], null, { specular: 0.04 });
+        this._box(head, P.cloth, [0.05, 0.08, -0.28], [0.06, 0.26, 0.04], [0.3, 0, 0.25], { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.66, 0.11, 0.40], null, metalOpts);
+        this._box(this.rig, P.cloth, [0, 1.54, 0], [0.64, 0.08, 0.39], null, { specular: 0.04 });
+        this._box(this.armL, P.cloth, [0, -0.42, 0], [0.29, 0.10, 0.31], null, { specular: 0.04 });
+      } else if (id === 'javelineer') {
+        this._box(this.rig, P.metal, [-0.46, 1.69, 0], [0.34, 0.15, 0.38], null, metalOpts);
+        this._box(head, P.metal, [0, 0.24, 0], [0.50, 0.14, 0.50], null, metalOpts);
+        for (const s of [-1, 1]) this._box(head, P.metal, [s * 0.245, 0.04, 0], [0.05, 0.26, 0.42], null, metalOpts);
+        this._box(head, P.cloth, [0, 0.36, 0], [0.11, 0.15, 0.44], null, { specular: 0.04 });
+        this._box(head, P.cloth, [0, 0.30, -0.28], [0.09, 0.25, 0.15], [-0.55, 0, 0], { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.65, 0.10, 0.39], null, { specular: 0.06 });
+        this._box(this.rig, P.cloth, [0, 0.78, 0], [0.62, 0.26, 0.38], null, { specular: 0.04 });
+        // два запасных копья за спиной
+        const j1 = N.part(this.rig, null, null, [0.10, 1.35, -0.30], [1, 1, 1], [0.15, 0, -0.55]);
+        N.part(j1, U.cylinder, [0.42, 0.28, 0.16], [0, 0, 0], [0.045, 1.9, 0.045], null, { specular: 0.05 });
+        N.part(j1, U.cone, P.metal, [0, 0.98, 0], [0.07, 0.2, 0.07], null, metalOpts);
+        const j2 = N.part(this.rig, null, null, [0.16, 1.32, -0.33], [1, 1, 1], [0.15, 0, -0.42]);
+        N.part(j2, U.cylinder, [0.42, 0.28, 0.16], [0, 0, 0], [0.045, 1.8, 0.045], null, { specular: 0.05 });
+        N.part(j2, U.cone, P.metal, [0, 0.93, 0], [0.07, 0.2, 0.07], null, metalOpts);
+      } else if (id === 'priest') {
+        // митра
+        this._box(head, P.cloth, [0, 0.42, 0], [0.32, 0.36, 0.32], null, { specular: 0.04 });
+        this._box(head, P.cloth, [0, 0.60, 0], [0.22, 0.10, 0.22], null, { specular: 0.04 });
+        this._box(head, P.accent, [0, 0.33, 0], [0.40, 0.06, 0.40], null, metalOpts);
+        this._box(head, P.accent, [0, 0.45, 0.172], [0.05, 0.22, 0.03], null, metalOpts);
+        this._box(head, P.accent, [0, 0.49, 0.172], [0.14, 0.05, 0.03], null, metalOpts);
+        // длинная ряса
+        this._box(this.rig, P.cloth, [0, 0.80, 0], [0.66, 0.36, 0.40], null, { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.67, 0.07, 0.41], null, metalOpts);
+        for (const s of [-1, 1]) this._box(this.rig, P.accent, [s * 0.14, 1.24, 0.19], [0.10, 0.56, 0.025], null, metalOpts);
+        this._box(this.rig, P.accent, [0, 1.38, 0.20], [0.14, 0.14, 0.03], null, metalOpts);
+        for (const s of [-1, 1]) this._box(this.rig, P.cloth, [s * 0.455, 1.66, 0], [0.34, 0.14, 0.40], null, { specular: 0.04 });
+      } else if (id === 'pyromancer') {
+        // остроконечная шляпа
+        this._box(head, P.cloth, [0, 0.26, 0], [0.64, 0.055, 0.64], null, { specular: 0.04 });
+        N.part(head, U.cone, P.cloth, [0, 0.58, 0], [0.28, 0.62, 0.28], null, { specular: 0.04 });
+        this._box(head, P.accent, [0, 0.30, 0], [0.44, 0.05, 0.44], null, metalOpts);
+        // мантия
+        this._box(this.rig, P.cloth, [0, 0.78, 0], [0.66, 0.32, 0.40], null, { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.67, 0.07, 0.41], null, metalOpts);
+        this._box(this.rig, P.accent, [0, 1.10, 0.19], [0.16, 0.34, 0.025], null, metalOpts);
+        N.part(this.rig, U.sphere, [1.0, 0.55, 0.16], [0, 1.40, 0.20], [0.10, 0.13, 0.05], null, { emissive: [0.7, 0.25, 0.05], castShadow: false });
+        for (const s of [-1, 1]) this._box(this.rig, P.cloth, [s * 0.455, 1.66, 0], [0.36, 0.16, 0.42], null, { specular: 0.04 });
+      } else if (id === 'crossbow') {
+        // шапочка с пером
+        this._box(head, P.cloth, [0, 0.25, 0], [0.52, 0.14, 0.52], null, { specular: 0.04 });
+        this._box(head, P.accent, [0, 0.185, 0], [0.54, 0.045, 0.54], null, { specular: 0.05 });
+        this._box(head, P.metal, [0.31, 0.36, -0.02], [0.05, 0.30, 0.16], [0, 0, -0.35], { specular: 0.1 });
+        for (const s of [1, -1]) {
+          const arm = s === 1 ? this.armR : this.armL;
+          this._box(arm, P.accent, [0, -0.46, 0], [0.30, 0.17, 0.32], null, { specular: 0.05 });
+        }
+        this._box(this.rig, P.cloth, [0, 1.32, 0.185], [0.34, 0.46, 0.03], null, { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 1.30, 0.19], [0.08, 0.72, 0.03], [0, 0, 0.6], { specular: 0.05 });
+        // колчан с болтами
+        const q = N.part(this.rig, null, null, [0.24, 1.42, -0.30], [1, 1, 1], [-0.18, 0, -0.42]);
+        N.part(q, U.cylinder, P.accent, [0, 0, 0], [0.10, 0.56, 0.10], null, { specular: 0.05 });
+        for (let i = 0; i < 3; i++) {
+          const ox = (i - 1) * 0.05;
+          N.part(q, U.box, P.metal, [ox, 0.34, (i - 1) * 0.03], [0.035, 0.24, 0.035], null, { castShadow: false });
+          N.part(q, U.box, [0.85, 0.86, 0.9], [ox, 0.47, (i - 1) * 0.03], [0.09, 0.05, 0.03], null, { castShadow: false });
+        }
+      } else if (id === 'lumberjack') {
+        // вязаная шапка и борода
+        this._box(head, P.cloth, [0, 0.25, 0], [0.52, 0.17, 0.52], null, { specular: 0.03 });
+        this._box(head, P.accent, [0, 0.17, 0], [0.54, 0.07, 0.54], null, { specular: 0.03 });
+        this._box(head, [0.42, 0.24, 0.12], [0, -0.20, 0.20], [0.36, 0.22, 0.10], null, { specular: 0.04 });
+        for (const s of [-1, 1]) this._box(head, [0.42, 0.24, 0.12], [s * 0.14, -0.22, 0.135], [0.12, 0.26, 0.08], null, { specular: 0.04 });
+        // подтяжки
+        for (const s of [-1, 1]) this._box(this.rig, P.accent, [s * 0.15, 1.28, 0.188], [0.07, 0.66, 0.03], [0, 0, s * 0.05], { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.66, 0.10, 0.40], null, { specular: 0.06 });
+        this._box(this.rig, P.cloth, [0, 0.77, 0], [0.62, 0.26, 0.38], null, { specular: 0.04 });
+        for (const s of [-1, 1]) this._box(this.rig, P.cloth, [s * 0.455, 1.66, 0], [0.30, 0.12, 0.36], null, { specular: 0.04 });
+        for (const s of [1, -1]) {
+          const arm = s === 1 ? this.armR : this.armL;
+          this._box(arm, P.accent, [0, -0.46, 0], [0.30, 0.16, 0.32], null, { specular: 0.05 });
+        }
+      } else if (id === 'breaker') {
+        // каска с лампой
+        this._box(head, P.metal, [0, 0.24, 0], [0.50, 0.15, 0.50], null, metalOpts);
+        this._box(head, P.metal, [0, 0.17, 0.04], [0.56, 0.05, 0.60], null, metalOpts);
+        N.part(head, U.box, P.accent, [0, 0.30, 0.26], [0.13, 0.13, 0.08], null, { emissive: [0.45, 0.36, 0.16], specular: 0.2 });
+        N.part(head, U.box, [1.0, 0.95, 0.7], [0, 0.30, 0.305], [0.07, 0.07, 0.02], null, { shader: 'unlit', emissive: [0.9, 0.85, 0.6], castShadow: false });
+        // нагрудник и нарукавники
+        this._box(this.rig, P.cloth, [0, 1.32, 0.185], [0.44, 0.42, 0.04], null, { specular: 0.05 });
+        this._box(this.rig, P.accent, [0, 0.95, 0], [0.66, 0.10, 0.40], null, metalOpts);
+        for (const s of [-1, 1]) this._box(this.rig, P.accent, [s * 0.46, 1.68, 0], [0.36, 0.15, 0.40], null, { specular: 0.1 });
+        for (const s of [1, -1]) {
+          const arm = s === 1 ? this.armR : this.armL;
+          this._box(arm, P.accent, [0, -0.46, 0], [0.31, 0.20, 0.33], null, { specular: 0.08 });
+        }
+        for (const leg of [this.legL, this.legR]) this._box(leg, P.cloth, [0, -0.40, 0.17], [0.27, 0.30, 0.05], null, { specular: 0.04 });
+      } else if (id === 'paladin') {
+        // шлем с крестом
+        this._box(head, P.metal, [0, 0.13, 0], [0.52, 0.36, 0.54], null, metalOpts);
+        this._box(head, P.accent, [0, 0.33, 0], [0.30, 0.06, 0.50], null, metalOpts);
+        this._box(head, [0.05, 0.05, 0.07], [0, 0.07, 0.262], [0.34, 0.06, 0.03], null, { castShadow: false });
+        this._box(head, P.accent, [0, 0.16, 0.276], [0.055, 0.30, 0.03], null, metalOpts);
+        this._box(head, P.accent, [0, 0.21, 0.276], [0.17, 0.055, 0.03], null, metalOpts);
+        // большие наплечники и нагрудник с крестом
+        for (const s of [-1, 1]) {
+          this._box(this.rig, P.metal, [s * 0.48, 1.70, 0], [0.42, 0.22, 0.46], null, metalOpts);
+          this._box(this.rig, P.accent, [s * 0.48, 1.59, 0], [0.43, 0.05, 0.47], null, metalOpts);
+        }
+        this._box(this.rig, P.metal, [0, 1.34, 0.185], [0.48, 0.44, 0.04], null, metalOpts);
+        this._box(this.rig, P.accent, [0, 1.36, 0.20], [0.05, 0.28, 0.03], null, metalOpts);
+        this._box(this.rig, P.accent, [0, 1.40, 0.20], [0.18, 0.05, 0.03], null, metalOpts);
+        // табард и плащ
+        this._box(this.rig, P.cloth, [0, 1.05, 0.19], [0.34, 0.56, 0.03], null, { specular: 0.04 });
+        this._box(this.rig, P.accent, [0, 1.05, 0.205], [0.06, 0.50, 0.03], null, metalOpts);
+        this._box(this.rig, P.cloth, [0, 1.22, -0.26], [0.64, 0.95, 0.06], [0.12, 0, 0], { specular: 0.04 });
+        for (const leg of [this.legL, this.legR]) this._box(leg, P.metal, [0, -0.40, 0.17], [0.27, 0.42, 0.05], null, metalOpts);
       }
     }
 
@@ -338,6 +556,162 @@
         N.part(this.bow, U.torusArc, P.accent, [0, 0, 0], [1, 1, 1], null, { specular: 0.15, shininess: 20 });
         N.part(this.bow, U.torusArc, BRIGHT, [0, -0.11, 0], [0.62, 0.62, 0.42], [0, 0, 0], { castShadow: false });
         N.part(this.rig, U.box, [0.96, 0.94, 0.86], [-0.46, 1.42, 0.42], [0.016, 1.72, 0.016], null, { castShadow: false });
+      } else if (id === 'samurai') {
+        // катана
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        this._box(w, [0.16, 0.12, 0.16], [0, -0.08, 0], [0.05, 0.26, 0.055], null, woodOpts);
+        this._box(w, P.accent, [0, -0.08, 0], [0.058, 0.06, 0.062], null, metalOpts);
+        N.part(w, U.cylinder, P.accent, [0, -0.245, 0], [0.16, 0.035, 0.16], null, metalOpts);
+        this._box(w, P.metal, [0.01, -0.74, 0], [0.085, 1.0, 0.035], [0, 0, 0.035], metalOpts);
+        this._box(w, BRIGHT, [0.03, -0.74, 0], [0.03, 1.0, 0.05], [0, 0, 0.035], metalOpts);
+        this._box(w, P.metal, [0.03, -1.27, 0], [0.05, 0.12, 0.035], [0, 0, 0.22], metalOpts);
+      } else if (id === 'slinger') {
+        // праща с камнем в левой руке
+        const sl = N.part(this.rig, null, null, [-0.44, 1.46, 0.44]);
+        this.weaponRoot = sl;
+        this._box(sl, P.accent, [0, 0.16, 0], [0.20, 0.16, 0.14], null, { specular: 0.06 });
+        N.part(sl, U.sphere, [0.60, 0.58, 0.52], [0, 0.17, 0.06], [0.11, 0.11, 0.11], null, { specular: 0.1 });
+        this._box(sl, P.accent, [-0.07, -0.14, 0], [0.025, 0.46, 0.025], [0, 0, 0.16], { specular: 0.04 });
+        this._box(sl, P.accent, [0.07, -0.14, 0], [0.025, 0.46, 0.025], [0, 0, -0.16], { specular: 0.04 });
+        this._box(sl, [0.30, 0.22, 0.14], [0, -0.38, 0], [0.08, 0.12, 0.06], null, { specular: 0.04 });
+      } else if (id === 'reaper') {
+        // коса
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.34, 0.25, 0.17], [0, -0.55, 0], [0.055, 2.35, 0.055], null, woodOpts);
+        this._box(w, P.accent, [0, 0.60, 0], [0.08, 0.10, 0.08], null, metalOpts);
+        this._box(w, P.metal, [0.26, -1.66, 0], [0.58, 0.13, 0.06], [0, 0, 0.10], metalOpts);
+        this._box(w, P.metal, [0.62, -1.79, 0], [0.36, 0.11, 0.055], [0, 0, 0.55], metalOpts);
+        this._box(w, P.metal, [0.83, -1.98, 0], [0.22, 0.09, 0.05], [0, 0, 1.0], metalOpts);
+        this._box(w, BRIGHT, [0.30, -1.73, 0], [0.58, 0.05, 0.07], [0, 0, 0.10], metalOpts);
+        this._box(w, BRIGHT, [0.64, -1.84, 0], [0.36, 0.045, 0.065], [0, 0, 0.55], metalOpts);
+        this._box(w, BRIGHT, [0.86, -2.02, 0], [0.22, 0.04, 0.06], [0, 0, 1.0], metalOpts);
+        this._box(w, P.accent, [0.05, -1.62, 0], [0.16, 0.18, 0.10], null, metalOpts);
+      } else if (id === 'guard') {
+        // алебарда
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.36, 0.27, 0.18], [0, -0.55, 0], [0.055, 2.6, 0.055], null, woodOpts);
+        this._box(w, P.accent, [0, -1.55, 0], [0.15, 0.24, 0.15], null, metalOpts);
+        N.part(w, U.cone, P.metal, [0, -2.06, 0], [0.09, 0.36, 0.09], [Math.PI, 0, 0], metalOpts);
+        this._box(w, P.metal, [0.26, -1.58, 0], [0.46, 0.36, 0.07], null, metalOpts);
+        this._box(w, BRIGHT, [0.51, -1.58, 0], [0.09, 0.40, 0.09], null, metalOpts);
+        this._box(w, P.metal, [-0.13, -1.58, 0], [0.16, 0.14, 0.07], null, metalOpts);
+        N.part(w, U.sphere, P.accent, [0, 0.73, 0], [0.07, 0.07, 0.07], null, metalOpts);
+      } else if (id === 'tamer') {
+        // плеть
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        this._box(w, [0.20, 0.13, 0.10], [0, -0.06, 0], [0.06, 0.32, 0.06], null, woodOpts);
+        this._box(w, P.accent, [0, -0.10, 0], [0.07, 0.06, 0.07], null, metalOpts);
+        this._box(w, [0.24, 0.17, 0.10], [0.01, -0.48, 0.04], [0.04, 0.52, 0.04], [0.16, 0, 0], woodOpts);
+        this._box(w, [0.24, 0.17, 0.10], [0.03, -0.98, 0.13], [0.036, 0.52, 0.036], [0.36, 0, 0.04], woodOpts);
+        this._box(w, [0.24, 0.17, 0.10], [0.06, -1.44, 0.27], [0.033, 0.46, 0.033], [0.62, 0, 0.06], woodOpts);
+        this._box(w, BRIGHT, [0.08, -1.70, 0.43], [0.05, 0.12, 0.05], [0.62, 0, 0.06], metalOpts);
+      } else if (id === 'mace') {
+        // шипастая булава
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.34, 0.30, 0.24], [0, -0.50, 0], [0.06, 1.45, 0.06], null, woodOpts);
+        this._box(w, P.accent, [0, -1.10, 0], [0.15, 0.22, 0.15], null, metalOpts);
+        N.part(w, U.sphere, P.metal, [0, -1.33, 0], [0.30, 0.30, 0.30], null, metalOpts);
+        N.part(w, U.cone, P.metal, [0.38, -1.33, 0], [0.075, 0.22, 0.075], [0, 0, -Math.PI / 2], metalOpts);
+        N.part(w, U.cone, P.metal, [-0.38, -1.33, 0], [0.075, 0.22, 0.075], [0, 0, Math.PI / 2], metalOpts);
+        N.part(w, U.cone, P.metal, [0, -1.33, 0.38], [0.075, 0.22, 0.075], [Math.PI / 2, 0, 0], metalOpts);
+        N.part(w, U.cone, P.metal, [0, -1.33, -0.38], [0.075, 0.22, 0.075], [-Math.PI / 2, 0, 0], metalOpts);
+        N.part(w, U.cone, P.metal, [0, -1.66, 0], [0.085, 0.24, 0.085], [Math.PI, 0, 0], metalOpts);
+        N.part(w, U.cone, P.metal, [0, -1.00, 0], [0.07, 0.18, 0.07], null, metalOpts);
+        N.part(w, U.sphere, P.accent, [0, 0.27, 0], [0.07, 0.07, 0.07], null, metalOpts);
+      } else if (id === 'flail') {
+        // цеп с шипастым шаром
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.22, 0.15, 0.12], [0, -0.16, 0], [0.065, 0.48, 0.065], null, woodOpts);
+        N.part(w, U.sphere, P.accent, [0, 0.10, 0], [0.075, 0.075, 0.075], null, metalOpts);
+        N.part(w, U.cylinder, [0.36, 0.36, 0.38], [0, -0.58, 0], [0.028, 0.42, 0.028], null, metalOpts);
+        N.part(w, U.cylinder, [0.36, 0.36, 0.38], [0.02, -0.95, 0.02], [0.028, 0.36, 0.028], [0.08, 0, 0.06], metalOpts);
+        N.part(w, U.sphere, P.metal, [0.03, -1.22, 0.05], [0.25, 0.25, 0.25], null, metalOpts);
+        N.part(w, U.cone, P.metal, [0.33, -1.22, 0.05], [0.07, 0.2, 0.07], [0, 0, -Math.PI / 2], metalOpts);
+        N.part(w, U.cone, P.metal, [-0.27, -1.22, 0.05], [0.07, 0.2, 0.07], [0, 0, Math.PI / 2], metalOpts);
+        N.part(w, U.cone, P.metal, [0.03, -1.22, 0.35], [0.07, 0.2, 0.07], [Math.PI / 2, 0, 0], metalOpts);
+        N.part(w, U.cone, P.metal, [0.03, -1.22, -0.25], [0.07, 0.2, 0.07], [-Math.PI / 2, 0, 0], metalOpts);
+        N.part(w, U.cone, P.metal, [0.03, -1.54, 0.05], [0.08, 0.22, 0.08], [Math.PI, 0, 0], metalOpts);
+        N.part(w, U.cone, P.metal, [0.03, -0.90, 0.05], [0.07, 0.18, 0.07], null, metalOpts);
+      } else if (id === 'brawler') {
+        // большие боевые рукавицы с стальными накладками
+        for (const arm of [this.armL, this.armR]) {
+          this._box(arm, P.cloth, [0, -0.82, 0.02], [0.32, 0.27, 0.36], null, { specular: 0.08 });
+          this._box(arm, [0.92, 0.86, 0.72], [0, -0.70, 0.02], [0.33, 0.07, 0.37], null, { specular: 0.04 });
+          this._box(arm, P.metal, [0, -0.80, 0.20], [0.28, 0.07, 0.06], null, metalOpts);
+          this._box(arm, P.metal, [0, -0.90, 0.20], [0.28, 0.05, 0.06], null, metalOpts);
+        }
+      } else if (id === 'javelineer') {
+        // метательное копьё
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.42, 0.28, 0.16], [0, -0.42, 0], [0.045, 1.9, 0.045], null, woodOpts);
+        this._box(w, P.accent, [0, -0.20, 0], [0.07, 0.20, 0.07], null, metalOpts);
+        N.part(w, U.cone, P.metal, [0, -1.48, 0], [0.085, 0.32, 0.085], [Math.PI, 0, 0], metalOpts);
+        for (let i = 0; i < 2; i++) this._box(w, P.accent, [0, 0.44, 0], [0.11, 0.16, 0.02], [0, i * Math.PI / 2, 0], { castShadow: false });
+      } else if (id === 'priest') {
+        // посох света с солнечным диском
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.80, 0.76, 0.66], [0, -0.15, 0], [0.05, 2.1, 0.05], null, woodOpts);
+        N.part(w, U.torus, P.accent, [0, 1.0, 0], [0.19, 0.19, 0.13], null, metalOpts);
+        N.part(w, U.sphere, [1.0, 0.95, 0.7], [0, 1.0, 0], [0.10, 0.10, 0.10], null, { shader: 'unlit', emissive: [0.85, 0.75, 0.45], castShadow: false });
+        this._box(w, P.accent, [0, 0.82, 0], [0.12, 0.10, 0.12], null, metalOpts);
+        this._box(w, P.accent, [0, -1.22, 0], [0.08, 0.10, 0.08], null, metalOpts);
+      } else if (id === 'pyromancer') {
+        // огненный посох
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.34, 0.24, 0.16], [0, -0.20, 0], [0.055, 2.2, 0.055], null, woodOpts);
+        this._box(w, P.accent, [0, 0.92, 0], [0.13, 0.14, 0.13], null, metalOpts);
+        N.part(w, U.sphere, [1.0, 0.55, 0.16], [0, 1.10, 0], [0.17, 0.22, 0.17], null, { shader: 'unlit', emissive: [0.85, 0.32, 0.06], castShadow: false });
+        N.part(w, U.sphere, [1.0, 0.9, 0.45], [0, 1.12, 0], [0.09, 0.12, 0.09], null, { shader: 'unlit', emissive: [0.8, 0.6, 0.2], castShadow: false });
+        for (const s of [-1, 1]) this._box(w, P.accent, [s * 0.13, 1.0, 0], [0.05, 0.26, 0.05], [0, 0, s * 0.5], metalOpts);
+        this._box(w, P.accent, [0, -1.32, 0], [0.08, 0.10, 0.08], null, metalOpts);
+      } else if (id === 'crossbow') {
+        // тяжёлый арбалет перед грудью
+        const cb = N.part(this.rig, null, null, [0.10, 1.37, 0.46], [1, 1, 1], [0.05, 0, 0]);
+        this.weaponRoot = cb;
+        this._box(cb, P.accent, [0, 0, 0], [0.10, 0.12, 0.90], null, { specular: 0.08 });
+        this._box(cb, P.metal, [0, 0.03, 0.28], [0.96, 0.07, 0.10], null, metalOpts);
+        this._box(cb, [0.95, 0.93, 0.84], [0, 0.03, 0.02], [0.02, 0.02, 0.84], null, { castShadow: false });
+        this._box(cb, P.metal, [0, -0.10, 0.06], [0.05, 0.16, 0.05], [0.3, 0, 0], metalOpts);
+      } else if (id === 'lumberjack') {
+        // по топору в каждой руке
+        for (const arm of [this.armL, this.armR]) {
+          const w = N.part(arm, null, null, [0, -0.84, 0.05]);
+          if (arm === this.armR) this.weaponRoot = w;
+          N.part(w, U.cylinder, [0.42, 0.28, 0.16], [0, -0.30, 0], [0.05, 0.8, 0.05], null, woodOpts);
+          this._box(w, P.metal, [0.17, -0.62, 0], [0.32, 0.30, 0.075], null, metalOpts);
+          this._box(w, BRIGHT, [0.34, -0.62, 0], [0.08, 0.32, 0.09], null, metalOpts);
+          this._box(w, P.metal, [-0.08, -0.62, 0], [0.12, 0.12, 0.07], null, metalOpts);
+        }
+      } else if (id === 'breaker') {
+        // клевец
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.36, 0.34, 0.30], [0, -0.50, 0], [0.06, 1.55, 0.06], null, woodOpts);
+        this._box(w, P.accent, [0, -1.20, 0], [0.16, 0.24, 0.16], null, metalOpts);
+        N.part(w, U.cone, P.metal, [0.44, -1.20, 0], [0.08, 0.46, 0.08], [0, 0, -Math.PI / 2], metalOpts);
+        this._box(w, P.metal, [-0.16, -1.20, 0], [0.20, 0.22, 0.22], null, metalOpts);
+        this._box(w, BRIGHT, [0.62, -1.20, 0], [0.12, 0.06, 0.06], null, metalOpts);
+        N.part(w, U.cone, P.metal, [0, -1.62, 0], [0.08, 0.16, 0.08], [Math.PI, 0, 0], metalOpts);
+      } else if (id === 'paladin') {
+        // двуручный меч
+        const w = N.part(this.armR, null, null, [0, -0.84, 0.05]);
+        this.weaponRoot = w;
+        N.part(w, U.cylinder, [0.22, 0.15, 0.10], [0, -0.08, 0], [0.055, 0.36, 0.055], null, woodOpts);
+        N.part(w, U.sphere, P.accent, [0, 0.12, 0], [0.085, 0.085, 0.085], null, metalOpts);
+        this._box(w, P.accent, [0, -0.29, 0], [0.56, 0.09, 0.14], null, metalOpts);
+        for (const s of [-1, 1]) this._box(w, P.accent, [s * 0.31, -0.29, 0], [0.08, 0.14, 0.15], null, metalOpts);
+        this._box(w, P.metal, [0, -0.84, 0], [0.21, 1.04, 0.05], null, metalOpts);
+        this._box(w, BRIGHT, [0, -0.84, 0], [0.06, 1.06, 0.07], null, metalOpts);
+        this._box(w, P.metal, [0, -1.40, 0], [0.12, 0.16, 0.05], null, metalOpts);
       }
     }
 
@@ -351,6 +725,17 @@
         N.part(sh, this.U.cylinder, P.metal, [0, 0, 0], [0.44, 0.09, 0.44], [Math.PI / 2, 0, 0], { specular: 0.45, shininess: 44 });
         N.part(sh, this.U.cylinder, P.cloth, [0, 0, 0.058], [0.31, 0.05, 0.31], [Math.PI / 2, 0, 0], { specular: 0.2 });
         N.part(sh, this.U.sphere, P.accent, [0, 0, 0.10], [0.13, 0.13, 0.07], null, { specular: 0.5, shininess: 40 });
+      } else if (this.cls.id === 'guard') {
+        // башенный щит в левой руке
+        const sh = N.part(this.rig, null, null, [-0.46, 1.22, 0.28]);
+        this.shield = sh;
+        this.shieldBase = [-0.46, 1.22, 0.28];
+        this._box(sh, P.metal, [0, 0, 0], [0.62, 0.95, 0.08], null, { specular: 0.35, shininess: 36 });
+        this._box(sh, P.cloth, [0, 0.02, 0.045], [0.46, 0.74, 0.03], null, { specular: 0.05 });
+        this._box(sh, P.accent, [0, 0.20, 0.065], [0.16, 0.16, 0.03], null, { specular: 0.2 });
+        this._box(sh, P.accent, [0, 0.20, 0.065], [0.30, 0.05, 0.03], null, { specular: 0.2 });
+        this._box(sh, P.accent, [0, 0.10, 0.063], [0.04, 0.42, 0.03], null, { specular: 0.2 });
+        for (const s of [-1, 1]) this._box(sh, P.accent, [s * 0.305, 0, 0.0], [0.05, 0.97, 0.09], null, { specular: 0.2 });
       }
     }
 
@@ -416,6 +801,14 @@
         } else if (type === 'quake') {
           pose = attackPose('slam', sp, hh, rest);
           pose.crouch = Math.max(pose.crouch, 0.16 * Math.max(0, sp - 0.45));
+        } else if (type === 'orb') {
+          // посох выталкивается вперёд, выпуская огненный шар
+          pose = attackPose('thrust', sp, Math.max(0.15, hh), rest);
+          pose.rigX = Math.max(pose.rigX, 0.10 * Math.sin(Math.PI * Math.min(1, sp / 0.8)));
+        } else if (type === 'heal') {
+          // обе руки с посохом подняты к небу
+          pose = { armRx: -2.55, armRz: 0.30, armLx: -2.40, armLz: -0.30, torsoYaw: 0, rigX: -0.06, crouch: 0.02, rigYaw: 0 };
+          legL = 0.10; legR = -0.10;
         } else {
           pose = attackPose('slash', sp, hh, rest);
         }
@@ -505,10 +898,37 @@
     return { root: root, spin: spin, ring: ring };
   }
 
-  /* Стрела: летит вдоль +Z */
-  function makeArrowModel(U, color) {
-    const root = N.create(null, null, { name: 'arrow' });
+  /* Снаряды: стрела, болт, копьё, камень, огненный шар — летят вдоль +Z */
+  function makeProjectileModel(U, kind, color) {
+    const k = kind || 'arrow';
+    const root = N.create(null, null, { name: 'projectile-' + k });
+    if (k === 'orb') {
+      N.part(root, U.sphere, [1.0, 0.55, 0.16], [0, 0, 0], [0.34, 0.34, 0.34], null, { shader: 'unlit', emissive: [1.0, 0.45, 0.10], castShadow: false });
+      N.part(root, U.sphere, [1.0, 0.90, 0.55], [0, 0, 0.02], [0.20, 0.20, 0.22], null, { shader: 'unlit', emissive: [0.9, 0.7, 0.3], castShadow: false });
+      return root;
+    }
+    if (k === 'stone') {
+      N.part(root, U.sphere, [0.58, 0.54, 0.48], [0, 0, 0], [0.20, 0.18, 0.20], null, { specular: 0.08 });
+      N.part(root, U.sphere, [0.46, 0.42, 0.38], [0.06, 0.05, 0.09], [0.11, 0.10, 0.11], null, { specular: 0.05 });
+      return root;
+    }
     const c = color || [0.95, 0.88, 0.72];
+    if (k === 'javelin') {
+      N.part(root, U.box, [0.46, 0.33, 0.19], [0, 0, -0.05], [0.045, 0.045, 1.25], null, { specular: 0.08 });
+      N.part(root, U.cone, [0.78, 0.80, 0.84], [0, 0, 0.70], [0.07, 0.26, 0.07], [-Math.PI / 2, 0, 0], { specular: 0.5 });
+      N.part(root, U.box, c, [0, 0, -0.58], [0.12, 0.02, 0.18], null, { castShadow: false });
+      N.part(root, U.box, c, [0, 0, -0.58], [0.02, 0.12, 0.18], null, { castShadow: false });
+      return root;
+    }
+    if (k === 'bolt') {
+      N.part(root, U.box, [0.35, 0.26, 0.15], [0, 0, -0.04], [0.05, 0.05, 0.56], null, { specular: 0.08 });
+      N.part(root, U.cone, [0.78, 0.80, 0.84], [0, 0, 0.34], [0.075, 0.18, 0.075], [-Math.PI / 2, 0, 0], { specular: 0.5 });
+      for (let i = 0; i < 2; i++) {
+        N.part(root, U.box, c, [0, 0, -0.26], [0.16, 0.015, 0.14], [0, 0, i * Math.PI / 2], { castShadow: false });
+      }
+      return root;
+    }
+    // стрела
     N.part(root, U.box, [0.45, 0.32, 0.18], [0, 0, 0], [0.035, 0.035, 0.72], null, { specular: 0.1 });
     N.part(root, U.cone, [0.78, 0.80, 0.84], [0, 0, 0.43], [0.055, 0.16, 0.055], [-Math.PI / 2, 0, 0], { specular: 0.5 });
     for (let i = 0; i < 2; i++) {
@@ -516,9 +936,11 @@
     }
     return root;
   }
+  function makeArrowModel(U, color) { return makeProjectileModel(U, 'arrow', color); }
 
   global.FighterModel = FighterModel;
   global.makeShellModel = makeShellModel;
   global.makeArrowModel = makeArrowModel;
+  global.makeProjectileModel = makeProjectileModel;
   global.MODEL_REST = REST;
 })(window);
